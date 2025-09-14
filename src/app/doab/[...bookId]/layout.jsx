@@ -5,8 +5,11 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar2";
 
 export async function generateMetadata({ params }) {
+  // Await params to fix Next.js 15 requirement
+  const resolvedParams = await params;
+  
   // Reconstruct the handle from the catch-all route
-  const handleParts = params.bookId;
+  const handleParts = resolvedParams.bookId;
   const fullHandle = Array.isArray(handleParts) ? handleParts.join("/") : handleParts;
 
   // Fetch book data from the DOAB API

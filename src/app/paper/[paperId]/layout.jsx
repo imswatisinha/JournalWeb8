@@ -6,9 +6,12 @@ import Navbar from "@/components/Navbar2";
 
 export async function generateMetadata({ params }) {
   try {
+    // Await params to fix Next.js 15 requirement
+    const resolvedParams = await params;
+    
     // Check if paperId exists
-    console.log(params,"sdsdsdsdsds")
-    if (!params.paperId || params.paperId.trim() === '') {
+    console.log(resolvedParams,"sdsdsdsdsds")
+    if (!resolvedParams.paperId || resolvedParams.paperId.trim() === '') {
       return {
         title: 'Paper Not Found',
         description: 'The requested paper could not be found.',
@@ -18,7 +21,7 @@ export async function generateMetadata({ params }) {
     // Use absolute URL for server-side rendering
     const baseUrl = process.env.NEXTAUTH_URL || process.env.VERCEL_URL || 'http://localhost:3000';
     const res = await axios.get(`${baseUrl}/api/journal`, {
-      params: { id: params.paperId }
+      params: { id: resolvedParams.paperId }
     });
     
     // Check axios response status (axios doesn't have res.ok, it has res.status)

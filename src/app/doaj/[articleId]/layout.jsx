@@ -5,7 +5,9 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar2";
 
 export async function generateMetadata({ params }) {
-  const { articleId } = params;
+  // Await params to fix Next.js 15 requirement
+  const resolvedParams = await params;
+  const { articleId } = resolvedParams;
 
   // Fetch article data from the DOAJ API
   let article;

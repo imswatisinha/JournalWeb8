@@ -102,17 +102,17 @@ export default function Home() {
       >
         <Navbar />
 
-        {/* Simple Container with Content - Reduced height */}
-        <div className="relative z-10" style={{ height: '28vh', backgroundColor: 'rgba(0, 188, 212, 0.8)' }}>
-          <div className="flex flex-col text-center px-4 sm:px-6 lg:px-8 h-full pt-6">
-            <div className="max-w-4xl mx-auto w-full flex-1 flex flex-col justify-center">
-              {/* Content Section */}
-              <div className="mb-6">
-                <p className="text-sm md:text-base text-white font-medium mb-2">
+        {/* Simple Container with Content - Increased height for text visibility */}
+        <div className="relative z-10" style={{ height: '35vh', backgroundColor: 'rgba(0, 188, 212, 0.8)' }}>
+          <div className="flex flex-col text-center px-4 sm:px-6 lg:px-8 h-full pt-8">
+            <div className="max-w-4xl mx-auto w-full flex-1 flex flex-col justify-start">
+              {/* Content Section - Moved to top */}
+              <div className="mb-8">
+                <p className="text-sm md:text-base text-white font-medium mb-3">
                   Discover the Future of Learning
                 </p>
 
-                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight mb-2">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
                   Welcome to Nirmal Haloi College
                 </h1>
 
@@ -124,8 +124,8 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Search Bar - Adjusted position */}
-          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-2/3 z-20 w-full max-w-2xl px-4">
+          {/* Search Bar - Better positioned */}
+          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 z-20 w-full max-w-2xl px-4">
             <div className="flex w-full bg-white rounded-lg overflow-hidden shadow-lg mb-2">
               <input
                 type="text"
@@ -160,8 +160,8 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Spacer to push stats down - Reduced */}
-        <div className="flex-1 min-h-0"></div>
+        {/* Spacer to push stats down - Adjusted for new height */}
+        <div className="flex-1 min-h-0" style={{ minHeight: '100px' }}></div>
       </div>      {/* Stats Section - Adjusted for compact layout */}
       <div className="relative z-20 -mt-12">
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

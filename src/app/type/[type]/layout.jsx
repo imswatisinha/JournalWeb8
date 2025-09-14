@@ -4,8 +4,11 @@ import Navbar from "@/components/Navbar2";
 import React from "react";
 
 export async function generateMetadata({ params }) {
+  // Await params to fix Next.js 15 requirement
+  const resolvedParams = await params;
+  
   // Decode and format the subject from the type parameter
-  const subject = decodeURIComponent(params.type || "").replace(/-/g, " ");
+  const subject = decodeURIComponent(resolvedParams.type || "").replace(/-/g, " ");
   const displaySubject = subject
     .split(" ")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))

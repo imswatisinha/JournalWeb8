@@ -1,19 +1,10 @@
 
 import { connectToDatabase } from '@/lib/db';
 import Blog from '../models/blogModel';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
-
-const s3Client = new S3Client({
-  region: process.env.AWS_REGION,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  },
-});
 
 // Create a new blog
 export const createBlog = async (body) => {
-    await connectToDatabase()
+  await connectToDatabase();
   try {
     const { title, content, bannerImage } = body;
 
@@ -53,6 +44,7 @@ export const createBlog = async (body) => {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (error) {
+    console.error('Error in createBlog:', error);
     return new Response(JSON.stringify({ error: 'Error creating blog' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
@@ -62,8 +54,31 @@ export const createBlog = async (body) => {
 
 // Upload image
 export const uploadImage = async (formData) => {
-    await connectToDatabase();
+  await connectToDatabase();
   try {
+    // Configure Cloudinary (only if credentials are available)
+    let cloudinary;
+    try {
+      if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
+        const { v2 } = require('cloudinary');
+        cloudinary = v2;
+        cloudinary.config({
+          cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+          api_key: process.env.CLOUDINARY_API_KEY,
+          api_secret: process.env.CLOUDINARY_API_SECRET,
+        });
+      }
+    } catch (error) {
+      console.log('Cloudinary not available, upload functions will be disabled');
+    }
+
+    if (!cloudinary) {
+      return new Response(JSON.stringify({ error: 'Image upload service not configured' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     const file = formData.get('image');
 
     if (!file) {
@@ -80,21 +95,28 @@ export const uploadImage = async (formData) => {
       });
     }
 
+    // Convert file to buffer and then to base64
     const buffer = Buffer.from(await file.arrayBuffer());
-    const fileName = `${Date.now()}-${file.name}`;
+    const base64File = `data:${file.type};base64,${buffer.toString('base64')}`;
 
-    const params = {
-      Bucket: process.env.AWS_S3_BUCKET_NAME,
-      Key: `blog_images/${fileName}`,
-      Body: buffer,
-      ContentType: file.type,
-    };
+    // Upload to Cloudinary
+    const result = await cloudinary.uploader.upload(base64File, {
+      folder: "blog_images", // Organize uploads in a folder
+      public_id: `${Date.now()}-${file.name.replace(/\.[^/.]+$/, "")}`, // Remove file extension
+      use_filename: true,
+      unique_filename: false,
+      transformation: [
+        { width: 1200, height: 630, crop: "limit" }, // Optimize for blog banners
+        { quality: "auto", fetch_format: "auto" } // Auto optimization
+      ]
+    });
 
-    await s3Client.send(new PutObjectCommand(params));
-
-    const s3Url = `https://${process.env.AWS_S3_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/blog_images/${fileName}`;
-
-    return new Response(JSON.stringify({ message: 'Image uploaded successfully', fileName, url: s3Url }), {
+    return new Response(JSON.stringify({ 
+      message: 'Image uploaded successfully', 
+      fileName: result.public_id,
+      url: result.secure_url,
+      cloudinaryId: result.public_id
+    }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -109,7 +131,7 @@ export const uploadImage = async (formData) => {
 
 // Get blogs (by slug or all)
 export const getBlogs = async (slug = null) => {
-    await connectToDatabase();
+  await connectToDatabase();
   try {
     if (slug) {
       const blog = await Blog.findOne({ slug });
@@ -131,7 +153,7 @@ export const getBlogs = async (slug = null) => {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (error) {
-    console.error(error);
+    console.error('Error in getBlogs:', error);
     return new Response(JSON.stringify({ success: false, message: error.message }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
