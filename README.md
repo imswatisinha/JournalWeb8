@@ -1,8 +1,8 @@
-# JournalWeb15 — Digital Library Platform
+# JournalWeb — Digital Library Platform
 
 ## 🚀 Overview
 
-**JournalWeb15** is a comprehensive digital library management system developed for Vidya Bharati International School. This platform empowers educational institutions with seamless access to millions of academic resources, advanced analytics, and robust security, all wrapped in a responsive user experience.
+**JournalWeb** is a comprehensive digital library management system developed for Vidya Bharati International School. This platform empowers educational institutions with seamless access to millions of academic resources, advanced analytics, and robust security, all wrapped in a responsive user experience.
 
 ---
 
@@ -52,7 +52,7 @@
 
 ---
 
-## 🌟 Why JournalWeb15?
+## 🌟 Why JournalWeb?
 
 In the digital age, quality academic resources are crucial. JournalWeb15 bridges the gap between scattered databases, delivering a unified, user-friendly platform for educational excellence.
 
